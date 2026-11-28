@@ -247,3 +247,18 @@ def test_the_codeql_analyze_step_really_carries_its_inputs():
             else "github/codeql-action/init@"
         )
         assert action.startswith(expected), (key, action)
+
+
+def test_the_release_workflow_runs_only_on_a_pushed_version_tag():
+    """A manual run from a branch would publish that build as `latest`."""
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch" not in text
+    on_block = text.split("\non:", 1)[1].split("\npermissions:", 1)[0]
+    triggers = [
+        line.strip().rstrip(":")
+        for line in on_block.splitlines()
+        if line.startswith("  ") and not line.startswith("   ") and line.strip().endswith(":")
+    ]
+    assert triggers == ["push"], triggers
+    assert 'tags: ["v*"]' in on_block, on_block
+    assert "branches:" not in on_block, on_block
