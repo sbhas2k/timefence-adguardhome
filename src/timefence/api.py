@@ -174,7 +174,7 @@ def create_app(
         tz_labels.get(settings.tz_source, settings.tz_source),
     )
     if settings.tz_source == "default":
-        log.warning("no timezone is configured; budgets reset at UTC midnight")
+        log.warning("no timezone is configured; UTC is used and allowed times are read in UTC")
 
     services_cache: dict[str, Any] = {"ts": 0.0, "data": []}
     querylog_cache: dict[str, Any] = {"ts": 0.0, "data": [], "minutes": 0}

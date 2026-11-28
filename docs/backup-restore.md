@@ -12,10 +12,11 @@ The data directory is mode 0700, the database and secret 0600. Keep backups at
 the same mode: they contain password hashes and, once alerts are configured, the
 ntfy topic/token and the webhook URL in plain text.
 
-Each schema upgrade first writes one verified copy next to the database, named
-`timefence.db.pre-v<schema>.bak` (for example `timefence.db.pre-v7.bak`). Those
-files are full copies of the database: treat them like the database itself, and
-delete them once you are happy with the upgrade.
+When a release changes the database schema, the upgrade first writes one verified
+copy next to the database, named `timefence.db.pre-v<schema>.bak` (the number is
+the schema it reaches). A fresh install writes none. Those files are full copies
+of the database: treat them like the database itself, and delete them once you
+are happy with the upgrade.
 
 ## Backup
 

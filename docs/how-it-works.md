@@ -21,8 +21,8 @@ match that intent.
   `session_epoch`. The epoch is bumped whenever existing cookies must stop
   working.
 - **events** — append-only log of logins, admin changes, migrations.
-- **sessions** — the 0.3.0 table, kept read-only after the upgrade; nothing
-  writes or reads it.
+- **sessions** — an empty table that ships with the schema, so a fresh database
+  has it too; nothing writes or reads it.
 
 The SQLite file is `${DATA_DIR}/timefence.db`, created and migrated atomically on
 start (`PRAGMA user_version`, schema v7). An upgrade of an existing database
@@ -154,10 +154,12 @@ Two independent things are managed:
    # timefence:end
    ```
 
-   The section is rebuilt on every change; all other lines (including a
-   `# budget-app` section from the old app, which is migrated silently) are
-   kept verbatim. An unbalanced marker is dropped on its own and never deletes
-   the lines around it; the admin banner then says the section is damaged.
+   The section is rebuilt on every change; every other line is kept verbatim,
+   except that TimeFence also removes a section between `# budget-app:begin` and
+   `# budget-app:end` (it treats that marker name as its own). New rules are only
+   ever written to the `# timefence:` section. An unbalanced marker line, of
+   either name, is dropped on its own and never deletes the lines around it; the
+   admin banner then says the section is damaged.
 
 A group is *permitted* when its status is `allowed` or `free`: not paused, not
 force-blocked, and either a free-allow window is open or one of its allowed

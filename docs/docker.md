@@ -1,8 +1,8 @@
 # Running in Docker
 
-TimeFence is a small Python image. It works in two shapes. The examples build
-it from the checkout (`build: .`); if you publish an image, swap that for
-`image: ghcr.io/<you>/timefence-adguardhome:<tag>`.
+TimeFence is a small Python image. It works in two shapes. The examples build it
+from the checkout (`build: .`); the released image is
+`ghcr.io/sbhas2k/timefence-adguardhome:<tag>`, which you can use instead.
 
 The image keeps the app on loopback (`LISTEN_HOST=127.0.0.1`) and cookies
 `Secure` (`SECURE_COOKIES=true`) by default; bridge networking needs
@@ -110,23 +110,27 @@ upstreams, cache settings) lives in those two directories, so it comes along.
 
   `timefence release` removes the managed rules section and the services
   TimeFence took over, and keeps everything else. It prints what it removed.
-- **Upgrade** with `git pull`, then `docker compose build && docker compose up -d`.
-  `docker compose pull` alone does not upgrade TimeFence: the shipped compose file
-  builds it from the checkout (`image: timefence:local`) and no image is published
-  to a registry, so `pull` only refreshes AdGuard Home, and `up -d` reuses the old
-  local image. `deploy/update.sh` does the same steps and waits for `/healthz`: it
-  pulls, builds `timefence:<version>` from `pyproject.toml`, points the compose
-  file at that tag and restarts. See [upgrading.md](upgrading.md).
-  Either way the schema upgrade writes one verified copy next to the database
-  before it changes anything. The copy is named after the schema version it
-  reaches, so any database older than v7 gets `timefence.db.pre-v7.bak`; a fresh
-  install writes none.
+- **Upgrade** the checkout with `git pull`, then
+  `docker compose build && docker compose up -d`; for the published image, use
+  `docker compose pull timefence && docker compose up -d`. The image is
+  `ghcr.io/sbhas2k/timefence-adguardhome`, tagged per `v*` release (published
+  today: `1.0.0`, `1.0`, `latest`), so pin a version or a digest: `:latest`
+  moves with every release. The shipped compose file builds from the checkout
+  (`image: timefence:local`), so `pull` alone does nothing for that install.
+  `deploy/update.sh` does the checkout steps and waits for `/healthz`: it pulls,
+  builds `timefence:<version>` from `pyproject.toml`, points the compose file at
+  that tag and restarts. See [upgrading.md](upgrading.md). Either way, when a
+  release changes the schema, the upgrade writes one verified copy next to the
+  database before it changes anything, named after the schema it reaches
+  (`timefence.db.pre-v<schema>.bak`); a fresh install writes none.
 - **Remove**: `docker compose rm -sf timefence`, then delete the volume.
 
 ## Gotchas
 
-- **`TZ`** matters for the midnight reset, AdGuard's *"Local"* schedule
-  timezone and container logs. Set it explicitly when you want a fixed zone
+- **`TZ`** decides which local time the allowed times are read in: the day a
+  window belongs to, the end of an admin Block at local midnight, AdGuard's
+  *"Local"* schedule timezone and container logs. Set it explicitly when you want
+  a fixed zone
   (`TZ: Europe/London`); leave it unset to follow the host. For that, mount the
   host's zone files read-only:
 

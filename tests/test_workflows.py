@@ -1,8 +1,8 @@
 """The GitHub workflows: every input belongs to the action that owns it.
 
-Commit f37f8db swapped some `uses:` lines, which left each action's `with:`
-block hanging under the neighbouring action. GitHub only warns about the
-unknown inputs, so the job silently lost its Python and its CodeQL settings.
+If the `uses:` lines get swapped, each action's `with:` block ends up under the
+neighbouring action. GitHub only warns about unknown inputs, so a job can
+silently lose its Python version and its CodeQL settings while staying green.
 These checks are plain text parsing of the YAML with the standard library.
 """
 

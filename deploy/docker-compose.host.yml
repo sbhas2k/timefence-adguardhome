@@ -12,7 +12,7 @@
 #   docker compose up -d
 services:
   timefence:
-    # build from the repo (or set image: ghcr.io/... once you publish one)
+    # build from the repo (or set image: ghcr.io/sbhas2k/timefence-adguardhome:<tag>)
     build: ..
     image: timefence:local
     container_name: timefence

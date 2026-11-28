@@ -39,7 +39,7 @@ def test_set_and_verify_roundtrip(conn):
 
 
 def test_werkzeug_scrypt_hash_still_verifies_and_upgrades(conn):
-    """The pre-0.1.0 app used Werkzeug hashes; they must keep working."""
+    """Werkzeug-format password hashes must keep verifying."""
     salt = "AbCdEfGhIjKlMn"
     digest = (
         __import__("hashlib")

@@ -24,8 +24,8 @@ services:
     restart: unless-stopped
 
   timefence:
-    # build from this checkout (no image is published to a registry yet);
-    # replace with  image: ghcr.io/...  if you publish one
+    # build from this checkout; the released image is
+    # ghcr.io/sbhas2k/timefence-adguardhome:<tag> if you prefer that
     build: .
     image: timefence:local
     container_name: timefence

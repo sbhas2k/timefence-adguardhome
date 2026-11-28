@@ -1,4 +1,4 @@
-"""All user-facing strings in one place (English for 0.1.0).
+"""All user-facing strings in one place (English).
 
 Adding a language means adding another dict to STRINGS and a locale switch; the
 templates and the JavaScript UI both read from here (via /api/i18n).
@@ -303,7 +303,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "error.setup_required": "Finish the first-run setup first.",
         "error.paused": "This group is paused.",
         "error.not_found": "Not found.",
-        "error.mode_removed": "Session mode was removed in 1.0.0. Groups are blocked outside their allowed times.",
+        "error.mode_removed": "Session mode is not available: groups are blocked outside their allowed times.",
         "error.read_only": "This account can only view when its groups are open.",
         "error.wrong_password": "The current password is not correct.",
         # the client's messages are already complete sentences ("cannot reach

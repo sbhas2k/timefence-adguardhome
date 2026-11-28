@@ -5,7 +5,6 @@
 | version | supported |
 |---|---|
 | 1.0.x | yes |
-| ≤ 0.3.x | no (upgrade; see [upgrading.md](docs/upgrading.md)) |
 
 ## Reporting a vulnerability
 
@@ -93,7 +92,7 @@ is **not** hardened against a hostile multi-tenant deployment.
   Each delivery has a **hard 5-second wall-clock deadline** (the request runs on
   a helper thread that is abandoned when the deadline passes), and within it the
   connect timeout is 3 s and the read timeout 2 s per socket operation — a
-  trickling server can no longer hold the single alert worker. The queue is
+  trickling server cannot hold the single alert worker. The queue is
   bounded and the reconciler is independent. At most 1 KiB of the response body
   is read and it is never logged, stored or returned; failures leave the sender
   only as a category (`dns`, `connect`, `timeout`, `http_<status>`, `config`).
