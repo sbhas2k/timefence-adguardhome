@@ -119,7 +119,7 @@ upstreams, cache settings) lives in those two directories, so it comes along.
   file at that tag and restarts. See [upgrading.md](upgrading.md).
   Either way the schema upgrade writes one verified copy next to the database
   before it changes anything. The copy is named after the schema version it
-  reaches, so any database older than v6 gets `timefence.db.pre-v6.bak`; a fresh
+  reaches, so any database older than v7 gets `timefence.db.pre-v7.bak`; a fresh
   install writes none.
 - **Remove**: `docker compose rm -sf timefence`, then delete the volume.
 

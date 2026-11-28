@@ -9,12 +9,12 @@ minutes budget. **Install this release fresh.**
 - There is nothing to export. The usage history, the CSV export and the bonus
   minutes are gone from the product, so no file leaves the old build.
 - Nothing has to be deleted by hand either. The database is migrated to schema
-  v6 on start, and that step drops the metered usage and bonus tables and the
-  old minute columns, and empties the stored windows — they were *no-go*
-  windows, and an allowed window means the opposite, so they cannot be carried
-  over. The migration writes its verified copy first
-  (`timefence.db.pre-v6.bak`). Groups, targets and accounts survive; a group
-  with no windows is simply always open.
+  v7 on start: that drops the metered usage and bonus tables and the old minute
+  columns, empties the stored windows — they were *no-go* windows, and an
+  allowed window means the opposite, so they cannot be carried over — and
+  recreates `group_windows` with a day list. The migration writes its verified
+  copy first (`timefence.db.pre-v7.bak`). Groups, targets and accounts survive;
+  a group with no windows is simply always open.
 - Run `timefence run` (or the container) exactly as before. Sign in, and give
   each group the allowed times you want.
 
@@ -24,7 +24,7 @@ migrating the old database.
 ## Upgrading from 0.3.x to 1.0.x
 
 1.0.0 is a breaking release for a 0.3.0 install: session mode and the shared PIN
-are gone, the database moves to schema v6, and the Docker defaults changed.
+are gone, the database moves to schema v7, and the Docker defaults changed.
 Nothing has to be reconfigured by hand, but everyone signs in again and the
 steps below are the safe order.
 
@@ -34,8 +34,8 @@ steps below are the safe order.
   open inside its allowed times and blocked outside them. The start/stop buttons
   and the `15/30/60` shortcuts were removed.
 - **The daily minutes budget is gone.** Give each group 0–4 allowed times (start,
-  end, every day / weekdays / weekends, may cross midnight); no windows means
-  always open. The migration clears the old windows, so every existing group
+  end, any set of days such as `mon,fri`, may cross midnight); no windows means
+  always open. A 0.3.0 database had no allowed times, so every existing group
   starts out open and you add the times you want.
 - **The shared PIN is gone.** Each person signs in with their own account: an
   `admin` (the full UI) or a `user` (a read-only kid screen). A `user` account
@@ -69,8 +69,8 @@ steps below are the safe order.
 ### Backup first
 
 The upgrade writes its own verified copy before the first schema change. The
-copy is named after the schema it reaches, so any database older than v6 gets
-`timefence.db.pre-v6.bak` next to the database; a fresh install writes none. The
+copy is named after the schema it reaches, so any database older than v7 gets
+`timefence.db.pre-v7.bak` next to the database; a fresh install writes none. The
 migration verifies the copy before touching anything and stops if it cannot
 write it. Take your own copy as well:
 
@@ -88,6 +88,18 @@ sudo install -o root -g root -m 600 /var/lib/timefence/backup.db /root/timefence
 sudo rm -f /var/lib/timefence/backup.db
 ```
 
+Docker: the same copy, taken out to `./timefence-pre-upgrade.db`. The service is
+still up at this point, so `docker compose exec` works:
+
+```bash
+docker compose exec timefence python -c "import sqlite3; s=sqlite3.connect('/data/timefence.db'); d=sqlite3.connect('/data/backup.db'); s.backup(d); d.close(); s.close()"
+docker compose cp timefence:/data/backup.db ./timefence-pre-upgrade.db
+docker compose exec timefence rm -f /data/backup.db
+```
+
+The whole set of files, including `session-secret`, is under
+[backup-restore.md](backup-restore.md).
+
 `TIMEFENCE_SKIP_MIGRATION_BACKUP=1` skips the automatic copy (not recommended).
 The copies contain the database, so they contain password hashes: keep them at
 mode 0600 like the database.
@@ -97,7 +109,7 @@ mode 0600 like the database.
 ```bash
 cd timefence-adguardhome
 git fetch --tags
-git checkout 1.0.0                            # the release you install
+git checkout v1.0.0                          # the tag: v1.0.0, not 1.0.0
 sudo ./install.sh                             # idempotent, keeps config and data
 sudo journalctl -u timefence -n 50 --no-pager
 ```
@@ -153,7 +165,9 @@ mount of the host's file is what lets it follow the host timezone.
 1. Stop the new version (`sudo systemctl stop timefence` or
    `docker compose stop timefence`).
 2. Restore the pre-upgrade backup — your own copy or the automatic
-   `timefence.db.pre-v6.bak` — and drop stale write-ahead files:
+   `timefence.db.pre-v7.bak` — and drop stale write-ahead files.
+
+   Script install:
 
    ```bash
    sudo install -o timefence -g timefence -m 600 \
@@ -161,8 +175,47 @@ mount of the host's file is what lets it follow the host timezone.
    sudo rm -f /var/lib/timefence/timefence.db-wal /var/lib/timefence/timefence.db-shm
    ```
 
-3. Run the release you had before (for example the 0.3.x tag or image you were
-   on) and start it. A 0.3.x release reads the restored v3/v4 database.
+   Docker: the service is stopped, so `docker compose exec` cannot reach it, and
+   `docker compose cp` gives you no control over the owner and mode of the file
+   it writes, so the app (uid 10001) may not be able to open it. A throwaway
+   container sets both explicitly. The automatic copy is already inside the
+   volume:
+
+   ```bash
+   docker compose run --rm --no-deps --user root --entrypoint sh timefence -c \
+     'install -o timefence -g timefence -m 600 /data/timefence.db.pre-v7.bak /data/timefence.db && rm -f /data/timefence.db-wal /data/timefence.db-shm'
+   ```
+
+   Your own copy comes from the host (mount it read-only):
+
+   ```bash
+   test -f "$PWD/timefence-pre-upgrade.db" && docker compose run --rm --no-deps \
+     --user root -v "$PWD/timefence-pre-upgrade.db:/restore.db:ro" --entrypoint sh \
+     timefence -c 'install -o timefence -g timefence -m 600 /restore.db /data/timefence.db && rm -f /data/timefence.db-wal /data/timefence.db-shm'
+   ```
+
+3. Run the release you had before and start it. 0.3.0 is schema **v3** and
+   refuses anything newer, so it reads only a v3 copy — the one taken before you
+   first left 0.3.x. The automatic `timefence.db.pre-v7.bak` from step 2 is v3 only
+   when that upgrade started from 0.3.0; a copy written by an upgrade from an
+   earlier 1.0.0 build is v6, and 0.3.0 will not start on it.
+
+   - Script install: `git fetch --tags`, `git checkout v0.3.0`, then
+     `sudo ./install.sh` (add `--no-start` to check before it starts). That
+     installer reuses `/opt/timefence/venv` and replaces the newer package in it,
+     keeps `/etc/timefence/timefence.env` and the data directory, and enables and
+     restarts `timefence.service`. It has no `requirements.lock`, so it resolves
+     the 0.3.0 pins from PyPI. When you upgrade again later, run
+     `git checkout v1.0.0` and then `sudo ./install.sh`.
+   - Docker: no 0.3.x image was ever published, so build one from the tag under a
+     local name — `git worktree add ../timefence-0.3.0 v0.3.0`, then
+     `docker build -t timefence:0.3.0 ../timefence-0.3.0` — and point your compose
+     service's `image:` at `timefence:0.3.0` before `docker compose up -d
+     timefence`. Keep your own compose file: checking out the tag replaces it, and
+     v0.3.0's copy names `:latest`, which is 1.0.0 today and would upgrade the
+     restored database again. **Never roll back to `latest`.**
+   - Between 1.x releases: `sudo -E ./deploy/update.sh --rollback 1.0.0` is valid —
+     `update.sh` ships from 1.0.0 on and builds `timefence:<version>` itself.
 
 A database from a newer schema is refused on start instead of being silently
 corrupted — that is why the copy matters. Anything that happened after the
@@ -174,7 +227,28 @@ There is no schema change unless a release's entry says so. When a release does
 change the schema, the migration writes one verified copy named
 `timefence.db.pre-v<schema>.bak` next to the database before its first change.
 
-### 1.0.x to the next release
+### A 1.0.0 build from before the release to 1.0.0
+
+Schema v7 is part of 1.0.0 itself: the published release already has it. This
+only matters for a database that an earlier 1.0.0 build (made from source, or
+pulled, before 2026-11-28) left at schema v6. Two ways to tell: the upgrade
+writes `timefence.db.pre-v7.bak` next to the database, and the database itself
+answers `PRAGMA user_version` — 6 before the upgrade, 7 after it.
+
+Script install:
+
+```bash
+sqlite3 /var/lib/timefence/timefence.db 'PRAGMA user_version;'
+```
+
+Docker: the image has no `sqlite3` binary, and the database is
+`/data/timefence.db`. A throwaway container works whether or not the service is
+up:
+
+```bash
+docker compose run --rm --no-deps --entrypoint python timefence -c \
+  "import sqlite3; print(sqlite3.connect('/data/timefence.db').execute('PRAGMA user_version').fetchone()[0])"
+```
 
 - The database moves to **schema v7** and the copy is `timefence.db.pre-v7.bak`.
   The step rewrites the stored day filter of every allowed time: `all` stays
@@ -191,12 +265,13 @@ change the schema, the migration writes one verified copy named
 # script install
 cd timefence-adguardhome
 git fetch --tags
-git checkout <the release tag>
+git checkout v1.0.0                  # tags carry the v; image tags do not
 sudo ./install.sh
 
-# Docker
+# Docker, image from a registry
 docker compose pull timefence
 docker compose up -d timefence
+# Docker, built from the checkout: docker compose build && docker compose up -d
 ```
 
 Take a copy first if you are unsure (the recipe above works for any version),

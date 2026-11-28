@@ -13,7 +13,7 @@ the same mode: they contain password hashes and, once alerts are configured, the
 ntfy topic/token and the webhook URL in plain text.
 
 Each schema upgrade first writes one verified copy next to the database, named
-`timefence.db.pre-v<schema>.bak` (for example `timefence.db.pre-v6.bak`). Those
+`timefence.db.pre-v<schema>.bak` (for example `timefence.db.pre-v7.bak`). Those
 files are full copies of the database: treat them like the database itself, and
 delete them once you are happy with the upgrade.
 
@@ -47,6 +47,7 @@ Docker:
 ```bash
 docker compose exec timefence python -c "import sqlite3; s=sqlite3.connect('/data/timefence.db'); d=sqlite3.connect('/data/backup.db'); s.backup(d); d.close(); s.close()"
 docker compose cp timefence:/data/backup.db ./timefence-backup.db
+docker compose cp timefence:/data/session-secret ./timefence-session-secret  # optional
 docker compose exec timefence rm -f /data/backup.db
 ```
 
@@ -79,10 +80,29 @@ sudo rm -rf /tmp/timefence-restore
 sudo systemctl start timefence
 ```
 
-Docker: `docker compose stop timefence`, then `docker compose cp
-./timefence-backup.db timefence:/data/timefence.db`, then `docker compose exec
-timefence rm -f /data/timefence.db-wal /data/timefence.db-shm`, then `docker
-compose start timefence`.
+Docker, in this order. Stop the service, restore the database, put
+`session-secret` back (optional: skip it to sign everybody out — the app reads the
+secret once at startup, so it has to be in place before the start), then start:
+
+```bash
+docker compose stop timefence
+
+test -f "$PWD/timefence-backup.db" && docker compose run --rm --no-deps --user root \
+  -v "$PWD/timefence-backup.db:/restore.db:ro" --entrypoint sh timefence -c \
+  'install -o timefence -g timefence -m 600 /restore.db /data/timefence.db && rm -f /data/timefence.db-wal /data/timefence.db-shm'
+
+# optional: keep everybody signed in (skip this to sign everyone out)
+test -f "$PWD/timefence-session-secret" && docker compose run --rm --no-deps --user root \
+  -v "$PWD/timefence-session-secret:/restore-secret:ro" --entrypoint sh timefence -c \
+  'install -o timefence -g timefence -m 600 /restore-secret /data/session-secret'
+
+docker compose start timefence
+```
+
+`docker compose exec` cannot reach a stopped service, and `docker compose cp` gives
+you no control over the owner and mode of the file it writes, which is why the
+throwaway container sets both. The `test -f` guard stops the line when the host file
+is missing, instead of letting Docker create an empty directory at that path.
 
 Old `-wal` and `-shm` files must go: SQLite would otherwise replay them over the
 restored file.
