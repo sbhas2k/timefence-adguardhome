@@ -366,6 +366,26 @@ image installs from it. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 Deploying from a checkout on the host (no CI): `sudo -E ./deploy/update.sh`
 (rollback: `--rollback <version>`), see [docs/upgrading.md](docs/upgrading.md).
 
+## How this was built
+
+This application was developed using the blueprint at
+[agentic-engineering-blueprint](https://github.com/sbhas2k/agentic-engineering-blueprint) \*.
+
+\* If the link is not available yet, the blueprint will be made public soon.
+
+| Role | Used |
+|---|---|
+| Harness / ADE | Paseo, running Claude Code (orchestrator), Pi (implementer) and Antigravity CLI (reviewer) |
+| Orchestrator | Claude Sonnet |
+| Planning | Claude Opus for the main combined plan; the orchestrator wrote the later, smaller specs |
+| Challenger | Claude Fable; DeepSeek for one later spec |
+| Implementer | DeepSeek |
+| Reviewer | Gemini 3.8 Flash |
+| Browser (Playwright) checks and screenshots | Mainly Claude Haiku; some later screenshots by DeepSeek and the orchestrator |
+| Audits and extra reviews | Claude Opus (code audit, UI review, smoke test of a pre-release build against a real AdGuard Home), Claude Fable (README review), DeepSeek (release review), Claude subagents (security, backend, worker, UI and documentation audits, and one code review) |
+
+This is the usual split of roles. The orchestrator also made some small code edits itself.
+
 ## License
 
 MIT — see [LICENSE](LICENSE). The bundled Public Suffix List
