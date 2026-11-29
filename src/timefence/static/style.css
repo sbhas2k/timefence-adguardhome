@@ -1,0 +1,434 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --text: #16181d;
+  --muted: #5c6673;
+  --border: #d9dee6;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --ok: #12805c;
+  --ok-bg: #e4f5ee;
+  --bad: #b42318;
+  --bad-bg: #fdecea;
+  --warn: #8a6100;
+  --warn-bg: #fdf3d7;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216;
+    --surface: #171c23;
+    --surface-2: #1f2630;
+    --text: #e8edf3;
+    --muted: #97a3b2;
+    --border: #2a333f;
+    --accent: #5b9dff;
+    --accent-contrast: #05101f;
+    --ok: #6fe0b0;
+    --ok-bg: #12281f;
+    --bad: #ff9d94;
+    --bad-bg: #2b1614;
+    --warn: #f0d283;
+    --warn-bg: #2a2413;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--accent); }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-weight: 650; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.brand .logo { font-size: 20px; }
+.brand-short { display: none; }
+.spacer { flex: 1; }
+.topbar .btn { white-space: nowrap; padding: 9px 12px; font-size: 14px; }
+
+.wrap { flex: 1; width: 100%; max-width: 780px; margin: 0 auto; padding: 16px; }
+
+.foot { color: var(--muted); font-size: 12px; text-align: center; padding: 18px 16px 28px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin: 0 0 14px;
+}
+
+.card h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+/* One header row: the title wraps, so a long name never pushes the card wider
+   than the phone. */
+.card-head { display: flex; align-items: flex-start; gap: 8px; }
+.card-head h2 { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+
+/* The live line: one sentence from the server, no numbers to watch. */
+.live-line { margin: 8px 0 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+.live-line.ok { color: var(--ok); }
+.live-line.warn { color: var(--warn); }
+.live-line.bad { color: var(--bad); }
+/* The allowed windows under the live line: muted, small, and it wraps rather
+   than scrolling sideways on a narrow phone. */
+.live-windows { margin: 4px 0 0; overflow-wrap: anywhere; }
+#alerts-card { scroll-margin-top: 96px; }
+.card .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+/* The apps-and-domains line: a one-row summary opens the full list, and the
+   summary button is a full-height tap target even though its text is small. */
+.coverage-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.coverage-toggle:hover { color: var(--text); }
+.coverage-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.coverage-toggle .chev { display: inline-block; transition: transform .15s ease; }
+.coverage-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill.ok { background: var(--ok-bg); color: var(--ok); border-color: currentColor; }
+.pill.bad { background: var(--bad-bg); color: var(--bad); border-color: currentColor; }
+.pill.warn { background: var(--warn-bg); color: var(--warn); border-color: currentColor; }
+.pill.muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.tight { gap: 6px; }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mt { margin-top: 12px; }
+/* The whole-house row sits between the header and the first card: the gap below
+   matches the .mt gap above. The hidden class is display:none, so a kid never
+   sees the space. The label and the three equal segments wrap rather than
+   scroll the page sideways on a 320 px phone. */
+#today-actions { margin-bottom: 12px; }
+#today-actions .wrap-bar { flex-wrap: wrap; gap: 8px; }
+.all-label { font-weight: 600; }
+.all-groups { flex: 0 1 360px; min-width: 0; }
+#all-free-panel > input[type="time"] { flex: 0 1 140px; width: auto; min-width: 0; }
+
+/* One segmented control: three equal buttons. The pressed one carries a ring
+   and a bolder label, so the state never rests on colour alone. */
+.seg { display: flex; gap: 6px; }
+.seg > .seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  padding-left: 8px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+.seg-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 700;
+}
+.seg-btn[aria-pressed="true"]:hover { border-color: var(--accent); }
+
+/* The Free panel: the time box, its (tomorrow) hint and the two buttons. */
+.free-panel > input[type="time"] { flex: 1 1 130px; width: auto; }
+.free-panel > .btn { flex: 0 0 auto; }
+.free-panel > .muted { flex: 0 0 auto; }
+.free-note { margin: 6px 0 0; }
+.row.resume-row > .btn { flex: 0 1 auto; min-width: 120px; }
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 15px;
+  font-weight: 550;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  transition: filter .15s ease, border-color .15s ease;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { filter: brightness(.95); }
+.btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+/* A busy card refuses a second tap without disabling its buttons: a disabled
+   element loses focus to <body>, and the poll cannot put it back. */
+.btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; border-color: var(--border); }
+.btn[aria-disabled="true"]:hover,
+.btn[aria-disabled="true"]:active { opacity: .45; cursor: not-allowed; border-color: var(--border); filter: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.btn.danger { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.btn.big-btn { min-height: 60px; font-size: 18px; padding: 14px 18px; flex: 1; }
+.btn.wide { width: 100%; }
+.btn.ghost { background: transparent; }
+
+input[type="text"], input[type="password"], input[type="number"], input[type="time"], textarea, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 12px;
+  width: 100%;
+  min-height: 44px;
+}
+textarea { min-height: 110px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 1px; border-color: var(--accent); }
+
+label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+/* A checkbox row is one tap target: the label is at least 44 px tall. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+.check input[type='checkbox'] { min-width: 20px; width: 20px; height: 20px; margin: 0; flex: 0 0 auto; }
+fieldset { margin: 0; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+/* The allowed-times editor: start, end, days and Remove wrap onto a second line
+   on a phone, so no fixed column can push the page sideways. */
+.window-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.window-row > input[type="time"] { flex: 1 1 120px; width: auto; min-width: 0; }
+.window-row > .day-chips { flex: 1 1 100%; }
+.window-row > .btn { flex: 0 0 auto; }
+/* Seven day chips plus "Every day": a pressed chip is a day the window starts
+   on. They wrap like everything else in the row, never scroll the page. */
+.day-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.day-chip { min-width: 34px; min-height: 34px; padding: 0 8px; font-size: 13px; }
+.day-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  font-weight: 700;
+}
+fieldset legend { padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.tabs { display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+.tab {
+  flex: 1 0 auto;
+  text-align: center;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.tab[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+
+.login-wrap { max-width: 420px; margin: 8vh auto 0; }
+.pin-display { text-align: center; font-size: 30px; letter-spacing: .35em; min-height: 46px; font-weight: 700; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.keypad .btn { font-size: 20px; min-height: 56px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+tbody tr:last-child td { border-bottom: none; }
+
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
+.item .grow { flex: 1; min-width: 0; }
+.item .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: 18px; z-index: 60;
+  background: var(--text); color: var(--bg);
+  padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 550;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25); max-width: calc(100vw - 32px);
+}
+.toast[hidden] { display: none; }
+
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(6, 10, 16, .55); padding: 0; }
+.modal[hidden] { display: none; }
+.modal .sheet {
+  background: var(--surface); width: 100%; max-width: 640px;
+  border-radius: 18px 18px 0 0; padding: 18px; max-height: 92vh; overflow-y: auto;
+  border: 1px solid var(--border);
+}
+@media (min-width: 640px) {
+  .modal { align-items: center; padding: 20px; }
+  .modal .sheet { border-radius: 18px; }
+}
+
+.alert { border: 1px solid var(--border); background: var(--surface-2); border-radius: 11px; padding: 12px; font-size: 14px; }
+.alert.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.alert.warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+.alert.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+/* One slim reminder line: the text wraps inside it, the buttons keep their target. */
+.hint { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; padding: 8px 10px; }
+.hint p { flex: 1 1 0; min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; color: var(--text); }
+.hint .btn { flex: 0 0 auto; min-height: 44px; min-width: 44px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.chip button { border: none; background: none; color: inherit; cursor: pointer; font-size: 15px; padding: 0 2px; }
+
+.search { display: flex; gap: 8px; }
+.hidden { display: none !important; }
+.center { text-align: center; }
+.wrap-anywhere { overflow-wrap: anywhere; }
+
+@media (max-width: 400px) {
+  .wrap { padding: 12px; }
+  .card { padding: 14px; }
+  body { font-size: 15px; }
+}
+
+/* layout helpers (CSP friendly: no inline styles) */
+.grow1 { flex: 1 1 auto; min-width: 0; }
+.w-emoji { flex: 0 0 76px; }
+.scroll-y { max-height: 52vh; overflow-y: auto; }
+
+/* ---------------------------------------------------------------- mobile */
+.login-title { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+
+@media (max-width: 480px) {
+  body { font-size: 15px; }
+  /* The whole-house label takes its own line, so the three segments span the
+     card width exactly: both their edges line up with the cards below. */
+  #today-actions .wrap-bar { display: block; }
+  .all-label { display: block; margin-bottom: 6px; }
+  .all-groups { flex: 1 1 auto; width: 100%; }
+  .wrap { padding: 12px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left)); }
+  .topbar { padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .brand { font-size: 15px; }
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+  .topbar .btn { padding: 8px 10px; font-size: 13px; }
+  .card { padding: 13px; margin-bottom: 10px; border-radius: 12px; }
+  .card h2 { font-size: 16px; flex-wrap: wrap; }
+  /* one strip: a longer translation scrolls sideways, it never stacks */
+  .tab { font-size: 13px; padding: 10px 8px; }
+  .hint .btn { padding: 9px 10px; font-size: 13px; }
+  /* big touch targets, stacked where it matters */
+  .btn { min-height: 46px; padding: 11px 12px; }
+  .btn.big-btn { min-height: 56px; font-size: 17px; }
+  .row > .btn { flex: 1 1 40%; }
+  /* The seven weekday chips share one line at every phone width; "Every day"
+     drops to its own row below. The chips container is a .row too, so the
+     .row > .btn rule above would otherwise make them 40%-wide blocks. */
+  .row.day-chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .row.day-chips > .day-chip { min-width: 0; min-height: 42px; padding: 0 2px; }
+  .row.day-chips > .day-chip:last-child { grid-column: 1 / -1; padding: 0 12px; }
+  .live-line { font-size: 18px; }
+  .chip button { min-width: 44px; min-height: 44px; }
+  .row > input[type="time"] { flex: 1 1 40%; }
+  .row > select { flex: 1 1 100%; }
+  .item { flex-wrap: wrap; }
+  .item .row { width: 100%; }
+  .item .row .btn { flex: 1 1 auto; }
+  /* inputs at 16px stop iOS from zooming on focus */
+  input[type="text"], input[type="password"], input[type="number"],
+  input[type="time"], input[type="search"], textarea, select { font-size: 16px; }
+  th, td { padding: 8px 6px; }
+  .table-wrap { margin: 0 -6px; padding: 0 6px; }
+  .modal .sheet { padding: 16px calc(16px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .login-wrap { margin-top: 4vh; }
+}
+
+@media (max-width: 360px) {
+  .brand .logo { display: none; }
+  .pill { font-size: 11px; }
+}
+
+@media (hover: none) {
+  .btn:hover { border-color: var(--border); }
+  .btn.primary:hover { border-color: var(--accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Kid screen: one column, big numbers, phone first. */
+.kid-list { display: flex; flex-direction: column; gap: 12px; max-width: 32rem; margin: 0 auto; }
+.kid-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.kid-emoji { font-size: 28px; line-height: 1; }
+.kid-name { margin: 0; font-size: 17px; }
+.kid-big { margin: 0; font-size: 2.25rem; font-weight: 700; letter-spacing: -.02em; }
+/* Closed outside the allowed times is calm, not a punishment: muted, no alarm. */
+.kid-card.closed { background: var(--warn-bg); border-color: var(--warn); }
+.kid-card.closed .kid-big { color: var(--warn); font-size: 1.6rem; }
+.kid-user { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 390px) {
+  .kid-card { padding: 14px; border-radius: 12px; }
+  .kid-big { font-size: 2rem; }
+}
+
+/* A 320 px phone: the window row gives each control the full width it needs. */
+@media (max-width: 360px) {
+  .window-row > input[type="time"], .window-row > .day-chips { flex: 1 1 100%; }
+}

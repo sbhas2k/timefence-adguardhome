@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ base }}/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ base }}/static/style.css">
+</head>
+<body data-base="{{ base }}" data-csrf="{{ csrf }}" data-page="{% block page %}{% endblock %}" data-version="{{ version }}">
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">⏳</span> <span class="brand-full">{{ app_name }}</span><span class="brand-short">{{ t("app.header_short") }}</span></div>
+    <span class="spacer"></span>
+    {% block topbar %}{% endblock %}
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">{{ unofficial }}</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

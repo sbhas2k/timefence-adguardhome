@@ -1,0 +1,11 @@
+# TimeFence at https://timefence.example.com/ (BASE_PATH=/)
+timefence.example.com {
+    reverse_proxy 127.0.0.1:8099
+}
+
+# TimeFence at a sub-path (BASE_PATH=/timer). Keep the prefix: the app emits
+# absolute /static, /api and /login URLs under BASE_PATH, so handle_path (which
+# strips it) does not work.
+#   handle /timer/* {
+#       reverse_proxy 127.0.0.1:8099
+#   }

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block page %}app{% endblock %}
+{% block title %}{{ app_name }}{% endblock %}
+{% block topbar %}
+  <span class="pill muted" id="role-badge" aria-live="polite"></span>
+  <button class="btn ghost" id="logout">{{ t("login.logout") }}</button>
+{% endblock %}
+{% block content %}
+<div class="alert bad hidden" id="global-alert" role="alert"></div>
+
+<div class="tabs hidden" id="admin-tabs" role="tablist">
+  <button class="tab" data-tab="today" role="tab" aria-selected="true">{{ t("admin.tab.today") }}</button>
+  <button class="tab" data-tab="groups" role="tab" aria-selected="false">{{ t("admin.tab.groups") }}</button>
+  <button class="tab" data-tab="settings" role="tab" aria-selected="false">{{ t("admin.tab.settings") }}</button>
+</div>
+
+<section id="panel-today" aria-label="{{ t('user.heading') }}">
+  <div class="alert hint hidden" id="alerts-hint">
+    <p class="hint-text">{{ t("alerts.hint") }}</p>
+    <button type="button" class="btn primary" id="alerts-setup">{{ t("alerts.setup") }}</button>
+    <button type="button" class="btn ghost" data-action="hint-dismiss"
+            aria-label="{{ t('alerts.hint_dismiss_label') }}">{{ t("alerts.hint_dismiss") }}</button>
+  </div>
+  <div class="all-bar mt hidden" id="today-actions">
+    <div class="between wrap-bar">
+      <span class="all-label" id="all-groups-label">{{ t("all.label") }}</span>
+      <div class="seg all-groups" id="all-groups" role="group" data-all-mode-group="1"
+           aria-labelledby="all-groups-label">
+        <button type="button" class="btn seg-btn" data-action="all-mode" data-mode="block"
+                aria-pressed="false">{{ t("admin.mode_block") }}</button>
+        <button type="button" class="btn seg-btn" data-action="all-mode" data-mode="auto"
+                aria-pressed="false">{{ t("admin.mode_auto") }}</button>
+        <button type="button" class="btn seg-btn" data-action="all-mode" data-mode="free"
+                aria-pressed="false" aria-controls="all-free-panel">{{ t("admin.mode_free") }}</button>
+      </div>
+    </div>
+    <div class="row tight mt hidden" id="all-free-panel">
+      <input type="time" id="all-free-time" data-all-free-time="1"
+             aria-label="{{ t('admin.extra_until') }}">
+      <span class="muted small hidden" id="all-free-tomorrow">{{ t("admin.free_tomorrow") }}</span>
+      <button type="button" class="btn primary" id="all-free-apply"
+              data-action="all-free-apply">{{ t("all.apply") }}</button>
+      <button type="button" class="btn" id="all-free-cancel"
+              data-action="all-free-cancel">{{ t("common.cancel") }}</button>
+    </div>
+  </div>
+  <div id="groups" class="stack"></div>
+  <p class="muted small center hidden" id="no-groups">{{ t("groups.empty") }}</p>
+</section>
+
+<section id="panel-groups" class="hidden" aria-label="{{ t('groups.heading') }}">
+  <div class="between">
+    <h2>{{ t("groups.heading") }}</h2>
+    <button class="btn primary" id="new-group">{{ t("groups.add") }}</button>
+  </div>
+  <div class="list mt" id="group-list"></div>
+
+  <div class="card mt">
+    <h2>{{ t("discover.heading") }}</h2>
+    <p class="sub">{{ t("discover.help") }}</p>
+    <div class="row mt">
+      <div>
+        <label for="discover-minutes">{{ t("discover.window") }}</label>
+        <select id="discover-minutes">
+          <option value="5">5 {{ t("common.minutes") }}</option>
+          <option value="15" selected>15 {{ t("common.minutes") }}</option>
+          <option value="30">30 {{ t("common.minutes") }}</option>
+        </select>
+      </div>
+      <div>
+        <label for="discover-client">{{ t("discover.client") }}</label>
+        <select id="discover-client"><option value="">{{ t("discover.all_clients") }}</option></select>
+      </div>
+      <label class="check" for="discover-showall"><input type="checkbox" id="discover-showall"> {{ t("discover.show_all") }}</label>
+      <button class="btn primary" id="discover-run">{{ t("discover.run") }}</button>
+    </div>
+    <div id="discover-results" class="mt"></div>
+  </div>
+</section>
+
+<section id="panel-settings" class="hidden" aria-label="{{ t('admin.tab.settings') }}">
+  <div class="card">
+    <h2>{{ t("account.password_title") }}</h2>
+    <form id="account-password-form" class="stack mt" autocomplete="off">
+      <input type="password" id="current-password" autocomplete="current-password" placeholder="{{ t('account.current') }}" aria-label="{{ t('account.current') }}" required>
+      <input type="password" id="account-new-password" autocomplete="new-password" placeholder="{{ t('account.new') }}" aria-label="{{ t('account.new') }}" required>
+      <input type="password" id="account-repeat-password" autocomplete="new-password" placeholder="{{ t('account.repeat') }}" aria-label="{{ t('account.repeat') }}" required>
+      <button class="btn primary" type="submit">{{ t("account.save") }}</button>
+      <p class="sub">{{ t("account.password_hint") }}</p>
+    </form>
+  </div>
+  <div class="card" id="alerts-card">
+    <h2>{{ t("alerts.heading") }}</h2>
+    <p class="sub">{{ t("alerts.note") }}</p>
+    <form id="alerts-form" class="stack mt" autocomplete="off">
+      <div class="row">
+        <div class="grow1">
+          <label for="alerts-channel">{{ t("alerts.channel") }}</label>
+          <select id="alerts-channel">
+            <option value="">{{ t("alerts.channel_none") }}</option>
+            <option value="telegram">{{ t("alerts.channel_telegram") }}</option>
+            <option value="ntfy">{{ t("alerts.channel_ntfy") }}</option>
+            <option value="webhook">{{ t("alerts.channel_webhook") }}</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="alerts-enabled"> {{ t("alerts.enabled") }}</label>
+      </div>
+      <div id="alerts-telegram" class="stack hidden">
+        <div>
+          <label for="alerts-telegram-token">{{ t("alerts.telegram_token") }}</label>
+          <input type="password" id="alerts-telegram-token" placeholder="{{ t('alerts.telegram_token') }}" autocomplete="new-password">
+          <button type="button" class="btn ghost hidden mt" data-action="clear-secret" data-secret="telegram_token" aria-label="{{ t('alerts.clear_telegram_token') }}">{{ t("alerts.clear") }}</button>
+        </div>
+        <div>
+          <label for="alerts-telegram-chat">{{ t("alerts.telegram_chat") }}</label>
+          <input type="text" id="alerts-telegram-chat" placeholder="{{ t('alerts.telegram_chat') }}" inputmode="numeric" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="sub">{{ t("alerts.telegram_help") }}</p>
+      </div>
+      <div id="alerts-ntfy" class="stack hidden">
+        <div>
+          <label for="alerts-ntfy-base">{{ t("alerts.ntfy_base") }}</label>
+          <input type="text" id="alerts-ntfy-base" placeholder="https://ntfy.sh" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="alerts-ntfy-topic">{{ t("alerts.topic") }}</label>
+          <input type="text" id="alerts-ntfy-topic" placeholder="{{ t('alerts.topic') }}" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="alerts-ntfy-token">{{ t("alerts.token") }}</label>
+          <input type="password" id="alerts-ntfy-token" placeholder="{{ t('alerts.token') }}" autocomplete="new-password">
+          <button type="button" class="btn ghost hidden mt" data-action="clear-secret" data-secret="ntfy_token" aria-label="{{ t('alerts.clear_token') }}">{{ t("alerts.clear") }}</button>
+        </div>
+      </div>
+      <div id="alerts-webhook" class="stack hidden">
+        <div>
+          <label for="alerts-webhook-url">{{ t("alerts.webhook_url") }}</label>
+          <input type="text" id="alerts-webhook-url" placeholder="https://example/hook" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn ghost hidden mt" data-action="clear-secret" data-secret="webhook_url" aria-label="{{ t('alerts.clear_webhook') }}">{{ t("alerts.clear") }}</button>
+        </div>
+      </div>
+      <fieldset id="alerts-events">
+        <legend>{{ t("alerts.events") }}</legend>
+        <label class="check"><input type="checkbox" data-event="group_closed"> {{ t("alerts.event.group_closed") }}</label>
+        <label class="check"><input type="checkbox" data-event="sync_failing"> {{ t("alerts.event.sync_failing") }}</label>
+        <label class="check"><input type="checkbox" data-event="sync_recovered"> {{ t("alerts.event.sync_recovered") }}</label>
+      </fieldset>
+      <p class="sub">{{ t("alerts.keep_hint") }}</p>
+      <div class="row">
+        <button class="btn primary" type="submit">{{ t("alerts.save") }}</button>
+        <button class="btn" type="button" id="alerts-test">{{ t("alerts.test") }}</button>
+      </div>
+      <p class="alert warn hidden" id="alerts-warning" role="status"></p>
+      <p class="sub" id="alerts-result"></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>{{ t("admin.adguard_title") }}</h2>
+    <button class="btn mt" id="adguard-test">{{ t("admin.adguard_test") }}</button>
+    <p class="sub mt" id="adguard-result"></p>
+  </div>
+  <div class="card">
+    <h2>{{ t("users.heading") }}</h2>
+    <p class="sub">{{ t("users.note") }}</p>
+    <div id="user-list" class="list mt"></div>
+    <form id="user-form" class="stack mt" autocomplete="off">
+      <div class="row">
+        <input type="text" id="new-username" placeholder="{{ t('users.username') }}" aria-label="{{ t('users.username') }}" autocomplete="off" autocapitalize="none" required>
+        <input type="password" id="new-user-password" placeholder="{{ t('users.password') }}" aria-label="{{ t('users.password') }}" autocomplete="new-password" required>
+      </div>
+      <div class="row">
+        <select id="new-user-role" aria-label="{{ t('users.role') }}">
+          <option value="user">{{ t("users.role.user") }}</option>
+          <option value="admin">{{ t("users.role.admin") }}</option>
+        </select>
+        <button class="btn primary" type="submit">{{ t("users.add") }}</button>
+      </div>
+      <p class="sub">{{ t("users.password_hint") }}</p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>{{ t("admin.version") }}</h2>
+    <p class="sub">{{ version }} · {{ app_title }}</p>
+  </div>
+</section>
+
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet" id="modal-sheet"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+{% block scripts %}<script src="{{ base }}/static/app.js"></script>{% endblock %}
